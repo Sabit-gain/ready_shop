@@ -10,19 +10,6 @@
 #         print("Введите возраст числом!.")
 
 
-# def get_price():
-#     while True:
-#         try:
-#             price = float(input("Введите цену товара: "))
-#             if price <= 0:
-#                 print("Цена должна быть больше нуля!")
-#             else:
-#                 return price
-#         except ValueError:
-#             print("Введите цену числом!")
-    
-# get_price()
-
 
 def get_quantity():
     while True:
