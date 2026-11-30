@@ -1,6 +1,6 @@
-from product import Product
+from projects.ready_shop.product import Product
 
-from cart import Cart
+from projects.ready_shop.cart import Cart
 
 phone = Product("Телефон", 150000)  
 milk = Product("Молоко ", 500)

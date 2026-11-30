@@ -1,5 +1,5 @@
-from cart import Cart
-from product import Product
+from projects.ready_shop.cart import Cart
+from projects.ready_shop.product import Product
 
 def test_add_product():
     cart = Cart()

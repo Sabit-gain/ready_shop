@@ -11,4 +11,3 @@ def get_quantity():
         except ValueError:
             print("Введите целое число!")
 quantity = get_quantity()
-# print(f"Кол-во продукта: {quantity}")
