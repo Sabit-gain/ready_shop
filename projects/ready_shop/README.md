@@ -35,3 +35,4 @@ python -m pytest -v
 - pytest
 - Git
 Репозиторий опубликован на GitHub.
+Отсылка
