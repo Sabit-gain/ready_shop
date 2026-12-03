@@ -34,3 +34,4 @@ python -m pytest -v
 - JSON
 - pytest
 - Git
+Репозиторий опубликован на GitHub.
