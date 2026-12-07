@@ -1,5 +1,5 @@
-from projects.ready_shop.cart import Cart
-from projects.ready_shop.product import Product
+from cart import Cart
+from product import Product
 
 def test_add_product():
     cart = Cart()
@@ -53,3 +53,10 @@ def test_save_and_load_cart():
 
     assert len(new_cart) == 1
     assert new_cart.get_total() == 150000
+
+def test_is_empty():
+    cart = Cart()
+    assert cart.is_empty() is True
+
+    cart.add_product(Product("Молоко", 500))
+    assert cart.is_empty() is False
