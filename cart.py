@@ -43,8 +43,7 @@ class Cart:
         return sum(self.items.values())
 
     def is_empty(self):
-        if len(self.items) == 0:
-            return not self.items
+        return not self.items
 
     def clear_cart(self):
         self.items.clear()
