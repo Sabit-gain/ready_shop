@@ -1,41 +1,31 @@
 import json
+from product import Product
 
 class Cart:
     def __init__(self):
         self.items = {}
 
     def add_product(self, product):
-        key = (product.name, product.price)
-
-        if key in self.items:
-            self.items[key] += 1
-        else:
-            self.items[key] = 1
+        self.items[product] = self.items.get(product, 0) + 1
 
     def show_products(self):
         print("Товары в корзине:")
 
-        for (name, price), quantity in self.items.items():
-            print(f"{name} — {price} тг × {quantity}")
+        for product, quantity in self.items.items():
+            print(f"{product.name} — {product.price} тг × {quantity}")
 
     def get_total(self):
-        total = 0
+        return sum(p.price * q for p, q in self.items.items())
 
-        for (name, price), quantity in self.items.items():
-            total += price * quantity
-
-        return total
-
+    
     def remove_product(self, product):
-        key = (product.name, product.price)
-
-        if key in self.items:
-            if self.items[key] > 1:
-                self.items[key] -= 1
-                print(f"Количество {product.name} уменьшено на 1.")
+        if product in self.items:
+            if self.items[product] > 1:
+                self.items[product] -= 1
+                print(f"Количество товара '{product.name}' уменьшено на 1.")
             else:
-                del self.items[key]
-                print(f"{product.name} удалён из корзины.")
+                del self.items[product]
+                print(f"{product.name} удален из корзины.")
         else:
             print(f"{product.name} не найден в корзине.")
 
@@ -52,10 +42,10 @@ class Cart:
     def save_to_file(self, filename):
         data = []
 
-        for (name, price), quantity in self.items.items():
+        for product, quantity in self.items.items():
             data.append({
-                "name": name,
-                "price": price,
+                "name": product.name,
+                "price": product.price,
                 "quantity": quantity
             })
 
@@ -70,29 +60,18 @@ class Cart:
             self.items.clear()
 
             for item in data:
-                price = item.get("price")
                 quantity = item.get("quantity")
-
-                name = item.get("name")
-
-                if not isinstance(name, str) or not name.strip():
-                    print("Некорректные данные товара!")
+                if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
+                    print(f"Некорректные даннык товара!")
                     continue
-            
-                if (
 
-                    not isinstance(price, (int, float))
-                    or isinstance(price, bool)
-                    or not isinstance(quantity, int)
-                    or isinstance(quantity, bool)
-                    or price <= 0
-                    or quantity <= 0
-                ):
-                    print("Некорректные данные товара!")
+                try:
+                    product = Product(item.get("name"), item.get("price"))
+                except ValueError:
+                    print(f"Некорректные данные для товара")
                     continue
-                
-                key = (item.get("name"), price)
-                self.items[key] = quantity  
 
+                self.items[product] = quantity
+            print("Корзина загружена из файла!")
         except FileNotFoundError:
             print("Файл корзины не найден!")
