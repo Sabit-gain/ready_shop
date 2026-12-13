@@ -56,22 +56,38 @@ class Cart:
         try:
             with open(filename, "r", encoding="utf-8") as file:
                 data = json.load(file)
-
-            self.items.clear()
-
-            for item in data:
-                quantity = item.get("quantity")
-                if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity <= 0:
-                    print(f"Некорректные даннык товара!")
-                    continue
-
-                try:
-                    product = Product(item.get("name"), item.get("price"))
-                except ValueError:
-                    print(f"Некорректные данные для товара")
-                    continue
-
-                self.items[product] = quantity
-            print("Корзина загружена из файла!")
         except FileNotFoundError:
             print("Файл корзины не найден!")
+            return
+        except json.JSONDecodeError:
+            print("Файл повреждён!")
+            return
+    
+        if not isinstance(data, list):
+            print("Некорректный формат файла!")
+            return
+    
+        new_items = {}
+        for item in data:
+            if not isinstance(item, dict):
+                print("Некорректные данные товара!")
+                continue
+            
+            quantity = item.get("quantity")
+            if (
+                not isinstance(quantity, int)
+                or isinstance(quantity, bool)
+                or quantity <= 0
+            ):
+                print("Некорректные данные товара!")
+                continue
+            
+            try:
+                product = Product(item.get("name"), item.get("price"))
+            except ValueError:
+                print("Некорректные данные товара!")
+                continue
+            
+            new_items[product] = new_items.get(product, 0) + quantity
+    
+        self.items = new_items

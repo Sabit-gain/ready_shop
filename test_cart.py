@@ -1,5 +1,56 @@
 from cart import Cart
 from product import Product
+import json
+import pytest
+
+@pytest.fixture
+def cart():
+    return Cart()
+
+def write_json(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+def cart_with_milk():
+    cart = Cart()
+    cart.add_product(Product("Молоко", 500))
+    return cart
+
+def test_load_broken_json_keeps_cart(tmp_path):
+    f = tmp_path / "bad.json"
+    f.write_text("{ not json}", encoding="utf-8")
+    cart = cart_with_milk()
+    cart.load_from_file(f)
+    assert cart.items == {Product("Молоко", 500): 1}
+
+def test_load_not_a_list_keeps_cart(tmp_path):
+    f = tmp_path / "dict.json"
+    write_json(f, {"a": 1})
+    cart = cart_with_milk()
+    cart.load_from_file(f)
+    assert cart.items == {Product("Молоко", 500): 1}
+
+def test_load_skips_invalid_items(tmp_path):
+    f = tmp_path / "invalid.json"
+    write_json(f, [
+        {"name": "Хлеб", "price": -5, "quantity": 1},
+        {"name": "", "price": 100, "quantity": 1},
+        {"name": "Сыр", "price": 300, "quantity": 0},
+        {"name": "Масло", "price": 400, "quantity": True},
+        {"name": "Чай", "price": 200, "quantity": 3},
+    ])
+    cart = Cart()
+    cart.load_from_file(f)
+    assert cart.items == {Product("Чай", 200): 3}
+
+def test_load_sums_duplication(tmp_path):
+    f = tmp_path / "dups.json"
+    write_json(f, [
+        {"name": "Молоко", "price": 500, "quantity": 1},
+        {"name": "Молоко", "price": 500, "quantity": 2},
+    ])
+    cart = Cart()
+    cart.load_from_file(f)
+    assert cart.items == {Product("Молоко", 500): 3}
 
 def test_add_product():
     cart = Cart()
@@ -39,20 +90,19 @@ def test_remove_product():
 
     assert cart.get_total() == 150000
 
-def test_save_and_load_cart():
+def test_save_and_load_cart(tmp_path):
     cart = Cart()
+    cart.add_product(Product("Телефон", 150000))
+    cart.add_product(Product("Молоко", 500))
+    cart.add_product(Product("Молоко", 500))
 
-    phone = Product("Телефон", 150000)
-
-    cart.add_product(phone)
-
-    cart.save_to_file("test_cart.json")
+    f = tmp_path / "cart.json"
+    cart.save_to_file(f)
 
     new_cart = Cart()
-    new_cart.load_from_file("test_cart.json")
+    new_cart.load_from_file(f)
 
-    assert len(new_cart) == 1
-    assert new_cart.get_total() == 150000
+    assert new_cart.items == cart.items
 
 def test_is_empty():
     cart = Cart()
