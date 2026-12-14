@@ -16,5 +16,7 @@ cart.save_to_file("cart_data.json")
 new_cart = Cart()
 new_cart.load_from_file("cart_data.json")
 
-new_cart.show_products()
-print("Итого:", new_cart.get_total(), "тг") 
+print("Товары в корзине:")
+for line in new_cart.format_items():
+    print(line)
+print("Итого:", new_cart.get_total(), "тг")

@@ -19,14 +19,16 @@ def test_load_broken_json_keeps_cart(tmp_path):
     f = tmp_path / "bad.json"
     f.write_text("{ not json}", encoding="utf-8")
     cart = cart_with_milk()
-    cart.load_from_file(f)
+    with pytest.raises(ValueError):
+        cart.load_from_file(f)
     assert cart.items == {Product("Молоко", 500): 1}
 
 def test_load_not_a_list_keeps_cart(tmp_path):
     f = tmp_path / "dict.json"
     write_json(f, {"a": 1})
     cart = cart_with_milk()
-    cart.load_from_file(f)
+    with pytest.raises(ValueError):
+        cart.load_from_file(f)
     assert cart.items == {Product("Молоко", 500): 1}
 
 def test_load_skips_invalid_items(tmp_path):
@@ -38,8 +40,8 @@ def test_load_skips_invalid_items(tmp_path):
         {"name": "Масло", "price": 400, "quantity": True},
         {"name": "Чай", "price": 200, "quantity": 3},
     ])
-    cart = Cart()
-    cart.load_from_file(f)
+    cart = cart_with_milk()
+    assert cart.load_from_file(f) == 4
     assert cart.items == {Product("Чай", 200): 3}
 
 def test_load_sums_duplication(tmp_path):
@@ -49,7 +51,7 @@ def test_load_sums_duplication(tmp_path):
         {"name": "Молоко", "price": 500, "quantity": 2},
     ])
     cart = Cart()
-    cart.load_from_file(f)
+    assert cart.load_from_file(f) == 0
     assert cart.items == {Product("Молоко", 500): 3}
 
 def test_add_product():
@@ -100,9 +102,14 @@ def test_save_and_load_cart(tmp_path):
     cart.save_to_file(f)
 
     new_cart = Cart()
+    assert new_cart.is_empty() is True
     new_cart.load_from_file(f)
-
     assert new_cart.items == cart.items
+
+def test_load_nonexistent_file(tmp_path):
+    new_cart = Cart()
+    with pytest.raises(FileNotFoundError):
+        new_cart.load_from_file(tmp_path / "nonexistent.json")
 
 def test_is_empty():
     cart = Cart()
@@ -123,17 +130,17 @@ def test_different_price_is_different_item():
     cart.add_product(Product("Молоко", 600))
     assert len(cart) == 2
 
-def test_remove_missing_product(capsys):
+def test_remove_missing_product():
     cart = Cart()
-    cart.remove_product(Product("Хлеб", 100))
-    assert "не найден" in capsys.readouterr().out
+    assert cart.remove_product(Product("Хлеб", 100)) is False
 
-def test_clear_cart(capsys):
+def test_clear_cart():
     cart = Cart()
     cart.add_product(Product("Молоко", 500))
     cart.clear_cart()
     assert cart.is_empty() is True
-    assert "Корзина очищена!" in capsys.readouterr().out
+    assert len(cart) == 0
+    assert cart.items == {}
 
 def test_len_and_is_empty():
     cart = Cart()
@@ -143,3 +150,9 @@ def test_len_and_is_empty():
     cart.add_product(Product("Молоко", 500))
     assert len(cart) == 1
     assert cart.is_empty() is False
+
+def test_format_items():
+    cart = Cart()
+    cart.add_product(Product("Молоко", 500))
+    cart.add_product(Product("Молоко", 500))
+    assert cart.format_items() == ["Молоко - 500 тг x 2"]
