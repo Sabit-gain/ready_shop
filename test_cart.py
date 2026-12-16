@@ -5,6 +5,7 @@ import pytest
 from cart import Cart
 from product import Product
 
+
 @pytest.fixture
 def cart():
     return Cart()
@@ -44,10 +45,6 @@ def test_clear_cart(cart, milk):
     cart.clear_cart()
     assert len(cart) == 0
     assert cart.is_empty() is True
-
-@pytest.fixture
-def cart():
-    return Cart()
 
 def write_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
@@ -96,43 +93,6 @@ def test_load_sums_duplication(tmp_path):
     assert cart.load_from_file(f) == 0
     assert cart.items == {Product("Молоко", 500): 3}
 
-def test_add_product():
-    cart = Cart()
-    phone = Product("Телефон", 150000)
-
-    cart.add_product(phone)
-
-    assert len(cart) == 1
-
-def test_get_total():
-    cart = Cart()
-
-    phone = Product("Телефон", 150000)
-    milk = Product("Молоко", 500)
-
-    cart.add_product(phone)
-    cart.add_product(milk)
-    cart.add_product(milk)
-
-    assert cart.get_total() == 151000
-
-def test_remove_product():
-
-    cart = Cart()
-
-    phone = Product("Телефон", 150000)
-    milk = Product("Молоко", 500)
-
-    cart.add_product(phone)
-    cart.add_product(milk)
-    cart.add_product(milk)
-
-    cart.remove_product(milk)
-    cart.remove_product(milk) 
-
-    assert len(cart) == 1
-
-    assert cart.get_total() == 150000
 
 def test_save_and_load_cart(tmp_path):
     cart = Cart()
@@ -176,13 +136,6 @@ def test_remove_missing_product():
     cart = Cart()
     assert cart.remove_product(Product("Хлеб", 100)) is False
 
-def test_clear_cart():
-    cart = Cart()
-    cart.add_product(Product("Молоко", 500))
-    cart.clear_cart()
-    assert cart.is_empty() is True
-    assert len(cart) == 0
-    assert cart.items == {}
 
 def test_len_and_is_empty():
     cart = Cart()

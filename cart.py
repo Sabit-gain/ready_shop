@@ -59,7 +59,7 @@ class Cart:
                 raise ValueError("Файл поврежден") from e
 
         if not isinstance(data, list):
-            raise ValueError("Некорректный формат файла")
+            raise TypeError("Некорректный формат файла")
     
         new_items = {}
         skipped = 0

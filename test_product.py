@@ -2,8 +2,6 @@ from dataclasses import FrozenInstanceError, dataclass
 
 import pytest
 
-from product import Product
-
 
 def test_product_is_frozen():
     p = Product("Молоко", 500)
