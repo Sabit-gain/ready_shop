@@ -1,7 +1,8 @@
+from dataclasses import FrozenInstanceError, dataclass
+
 import pytest
+
 from product import Product
-from dataclasses import dataclass
-from dataclasses import FrozenInstanceError
 
 
 def test_product_is_frozen():

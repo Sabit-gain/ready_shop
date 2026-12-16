@@ -1,7 +1,49 @@
+import json
+
+import pytest
+
 from cart import Cart
 from product import Product
-import json
-import pytest
+
+@pytest.fixture
+def cart():
+    return Cart()
+
+@pytest.fixture
+def milk():
+    return Product("Молоко", 500)
+
+@pytest.fixture
+def phone():
+    return Product("Телефон", 150000)
+
+def test_get_total(cart, milk, phone):
+    cart.add_product(phone)
+    cart.add_product(milk)
+    cart.add_product(milk)
+    assert cart.get_total() == 151000
+
+def test_add_product(cart, milk):
+    cart.add_product(milk)
+    assert len(cart) == 1
+    assert cart.items[milk] == 1
+
+def test_remove_product(cart, milk):
+    cart.add_product(milk)
+    cart.add_product(milk)
+    cart.remove_product(milk)
+    assert len(cart) == 1
+    assert cart.items[milk] == 1
+
+def test_remove_product_not_in_cart(cart, milk):
+    assert cart.remove_product(milk) is False
+    assert len(cart) == 0
+
+def test_clear_cart(cart, milk):
+    cart.add_product(milk)
+    cart.clear_cart()
+    assert len(cart) == 0
+    assert cart.is_empty() is True
 
 @pytest.fixture
 def cart():
