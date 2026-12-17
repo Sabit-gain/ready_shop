@@ -15,6 +15,7 @@ MENU = """
 3 - Удалить товар
 4 - Сохранить корзину
 5 - Загрузить корзину
+6 - Очистить корзину
 0 - Выйти
 """
 
@@ -72,6 +73,9 @@ def main():
                 print("Корзина загружена")
             except FileNotFoundError:
                 print("Файл не найден")
+        elif choice == "6":
+            cart.clear()
+            print("Корзина очищена")
         elif choice == "0":
             print("До свидания!")
             break
