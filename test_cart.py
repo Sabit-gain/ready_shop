@@ -66,7 +66,7 @@ def test_load_not_a_list_keeps_cart(tmp_path):
     f = tmp_path / "dict.json"
     write_json(f, {"a": 1})
     cart = cart_with_milk()
-    with pytest.raises(ValueError):
+    with pytest.raises(TypeError):
         cart.load_from_file(f)
     assert cart.items == {Product("Молоко", 500): 1}
 
@@ -151,3 +151,10 @@ def test_format_items():
     cart.add_product(Product("Молоко", 500))
     cart.add_product(Product("Молоко", 500))
     assert cart.format_items() == ["Молоко - 500 тг x 2"]
+
+def test_clear_cart_method():
+    cart = Cart()
+    cart.add_product(Product("Молоко", 500))
+    cart.clear_cart()
+    assert len(cart) == 0
+    assert cart.is_empty() is True
