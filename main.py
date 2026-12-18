@@ -74,7 +74,7 @@ def main():
             except FileNotFoundError:
                 print("Файл не найден")
         elif choice == "6":
-            cart.clear()
+            cart.clear_cart()
             print("Корзина очищена")
         elif choice == "0":
             print("До свидания!")
